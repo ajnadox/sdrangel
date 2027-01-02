@@ -183,6 +183,12 @@ void RemoteControlWorker::applySettings(const RemoteControlSettings& settings, b
         devSettings.insert("controlIds", controlIDs);
         devSettings.insert("sensorIds", sensorIDs);
         Device *device = Device::create(devSettings, rcDevice->m_protocol, &rcDevice->m_info);
+        if (!device)
+        {
+            // Settings can have a device without a protocol, from when this could be added
+            qWarning() << "RemoteControlWorker::applySettings: Can't create device " << rcDevice->m_label << " with protocol " << rcDevice->m_protocol;
+            continue;
+        }
         m_devices.append(device);
         connect(device, &Device::deviceUpdated, this, &RemoteControlWorker::deviceUpdated);
         connect(device, &Device::deviceUnavailable, this, &RemoteControlWorker::deviceUnavailable);

@@ -139,7 +139,8 @@ void RemoteControlSettingsDialog::on_add_clicked()
 {
     RemoteControlDevice *device = new RemoteControlDevice();
     RemoteControlDeviceDialog dialog(m_settings, device);
-    if (dialog.exec() == QDialog::Accepted)
+    // The protocol is only set if a device was selected
+    if ((dialog.exec() == QDialog::Accepted) && !device->m_protocol.isEmpty())
     {
         int row = ui->devices->rowCount();
         ui->devices->setRowCount(row + 1);
