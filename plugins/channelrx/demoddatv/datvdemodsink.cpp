@@ -243,6 +243,14 @@ void DATVDemodSink::CleanUpDATVFramework()
         delete m_objScheduler;
     }
 
+    {
+        QMutexLocker mlock(&m_meterMutex);
+        delete r_merMeter;
+        r_merMeter = nullptr;
+        delete r_cnrMeter;
+        r_cnrMeter = nullptr;
+    }
+
     // NOTCH FILTER
 
     if (r_auto_notch != nullptr) {
@@ -266,9 +274,6 @@ void DATVDemodSink::CleanUpDATVFramework()
     }
     if (r_cnr != nullptr) {
         delete r_cnr;
-    }
-    if (r_cnrMeter != nullptr) {
-        delete r_cnrMeter;
     }
 
     //FILTERING
@@ -300,9 +305,6 @@ void DATVDemodSink::CleanUpDATVFramework()
     }
     if (p_mer != nullptr) {
         delete p_mer;
-    }
-    if (r_merMeter != nullptr) {
-        delete r_merMeter;
     }
     if (p_sampled != nullptr) {
         delete p_sampled;
@@ -837,8 +839,11 @@ void DATVDemodSink::InitDATVFramework()
         r_scope_symbols->calculate_cstln_points();
     }
 #endif
-    r_merMeter = new leansdr::datvmeter(m_objScheduler, *p_mer);
-    r_cnrMeter = new leansdr::datvmeter(m_objScheduler, *p_cnr);
+    {
+        QMutexLocker mlock(&m_meterMutex);
+        r_merMeter = new leansdr::datvmeter(m_objScheduler, *p_mer);
+        r_cnrMeter = new leansdr::datvmeter(m_objScheduler, *p_cnr);
+    }
 
     // DECONVOLUTION AND SYNCHRONIZATION
 
@@ -1142,8 +1147,11 @@ void DATVDemodSink::InitDATVS2Framework()
         r_scope_symbols_dvbs2->calculate_cstln_points();
     }
 #endif
-    r_merMeter = new leansdr::datvmeter(m_objScheduler, *p_mer);
-    r_cnrMeter = new leansdr::datvmeter(m_objScheduler, *p_cnr);
+    {
+        QMutexLocker mlock(&m_meterMutex);
+        r_merMeter = new leansdr::datvmeter(m_objScheduler, *p_mer);
+        r_cnrMeter = new leansdr::datvmeter(m_objScheduler, *p_cnr);
+    }
 
     // Bit-flipping mode.
     // Deinterleave into hard bits.

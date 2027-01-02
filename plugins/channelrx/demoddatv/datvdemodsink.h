@@ -19,6 +19,8 @@
 #ifndef INCLUDE_DATVDEMODSINK_H
 #define INCLUDE_DATVDEMODSINK_H
 
+#include <QMutex>
+#include <QMutexLocker>
 #include <QRecursiveMutex>
 
 //LeanSDR
@@ -88,34 +90,42 @@ public:
     int getAudioSampleRate() const { return m_audioSampleRate; }
 
     float getMERAvg() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_merMeter ? r_merMeter->m_avg : 0;
     }
 
     float getMERRMS() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_merMeter ? r_merMeter->m_rms : 0;
     }
 
     float getMERPeak() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_merMeter ? r_merMeter->m_peak : 0;
     }
 
     int getMERNbAvg() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_merMeter ? r_merMeter->m_nbAvg : 1;
     }
 
     float getCNRAvg() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_cnrMeter ? r_cnrMeter->m_avg : 0;
     }
 
     float getCNRRMS() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_cnrMeter ? r_cnrMeter->m_rms : 0;
     }
 
     float getCNRPeak() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_cnrMeter ? r_cnrMeter->m_peak : 0;
     }
 
     int getCNRNbAvg() const {
+        QMutexLocker mlock(&m_meterMutex);
         return r_cnrMeter ? r_cnrMeter->m_nbAvg : 1;
     }
 
@@ -326,6 +336,7 @@ private:
 #endif
     leansdr::datvmeter *r_merMeter;
     leansdr::datvmeter *r_cnrMeter;
+    mutable QMutex m_meterMutex; //!< The GUI reads the meters while the thread of the channel replaces them
 
     //*************** DATV PARAMETERS  ***************
     TVScreen *m_tvScreen;
