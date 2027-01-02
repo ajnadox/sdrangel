@@ -18,6 +18,7 @@
 #ifndef INCLUDE_M17DEMODSINK_H
 #define INCLUDE_M17DEMODSINK_H
 
+#include <QMutex>
 #include <QVector>
 
 #include "dsp/channelsamplesink.h"
@@ -52,7 +53,12 @@ public:
     int getAudioSampleRate() const { return m_audioSampleRate; }
     void setChannel(ChannelAPI *channel) { m_channel = channel; }
 
-	void setScopeXYSink(BasebandSampleSink* scopeSink) { m_scopeXY = scopeSink; }
+	//! From the channel's thread: returns once no feed is in progress, so that the scope may then be deleted
+	void setScopeXYSink(BasebandSampleSink* scopeSink)
+	{
+		QMutexLocker locker(&m_scopeMutex);
+		m_scopeXY = scopeSink;
+	}
 	void configureMyPosition(float myLatitude, float myLongitude);
 
 	double getMagSq() { return m_magsq; }
@@ -178,6 +184,7 @@ private:
 	AudioFifo m_audioFifo;
 	AudioBlockWriter m_audioWriter; //!< used by the processor, which makes the audio
 	BasebandSampleSink* m_scopeXY;
+	QMutex m_scopeMutex;    //!< Held while the scope is fed
 	bool m_scopeEnabled;
 
     float m_latitude;

@@ -255,6 +255,8 @@ void M17DemodSink::feed(const SampleVector::const_iterator& begin, const SampleV
         }
 	}
 
+    QMutexLocker scopeLocker(&m_scopeMutex);
+
     if ((m_scopeXY != nullptr) && (m_scopeEnabled))
     {
         m_scopeXY->feed(m_scopeSampleBuffer.begin(), m_scopeSampleBuffer.end(), true); // true = real samples for what it's worth
